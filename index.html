@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Downloader Tanpa Watermark</title>
+    <style>
+        :root {
+            /* =========================================
+               PENGATURAN BACKGROUND & WIDGET FOTO
+               Ubah link URL di bawah ini untuk mengganti gambar!
+               ========================================= */
+            --bg-utama: url('https://i.pinimg.com/736x/e3/e7/1f/e3e71f7ceb9cc91480112ef98d08f556.jpg'); 
+            
+            --foto-widget-1: url('https://cdn-icons-png.flaticon.com/512/3046/3046121.png'); 
+            --foto-widget-2: url('https://cdn-icons-png.flaticon.com/512/3046/3046128.png'); 
+            --foto-widget-3: url('https://cdn-icons-png.flaticon.com/512/3046/3046125.png'); 
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-image: var(--bg-utama);
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden; 
+            position: relative;
+        }
+
+        /* Overlay gelap agar background tidak menutupi container */
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: 1;
+        }
+
+        /* WIDGET MELAYANG (KOTAK DIBESARKAN) */
+        .floating-widget {
+            position: absolute;
+            width: 120px; /* Ukuran dasar dibesarkan */
+            height: 120px; 
+            background-size: cover;
+            background-position: center;
+            border-radius: 15px; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+            z-index: 2;
+            opacity: 0.8;
+            pointer-events: none; 
+        }
+
+        .w1 { background-image: var(--foto-widget-1); top: 15%; left: 8%; animation: float1 12s infinite alternate ease-in-out; }
+        .w2 { background-image: var(--foto-widget-2); top: 65%; left: 12%; animation: float2 18s infinite alternate ease-in-out; width: 100px; height: 100px; } /* Ukuran dibesarkan */
+        .w3 { background-image: var(--foto-widget-3); top: 20%; right: 8%; animation: float3 15s infinite alternate ease-in-out; }
+        .w4 { background-image: var(--foto-widget-1); top: 60%; right: 12%; animation: float4 20s infinite alternate ease-in-out; width: 110px; height: 110px; opacity: 0.6; } /* Ukuran dibesarkan */
+        
+        /* WIDGET BARU DITAMBAHKAN */
+        .w5 { background-image: var(--foto-widget-2); top: 8%; left: 45%; animation: float5 14s infinite alternate ease-in-out; width: 90px; height: 90px; }
+        .w6 { background-image: var(--foto-widget-3); bottom: 10%; right: 40%; animation: float6 17s infinite alternate ease-in-out; width: 130px; height: 130px; opacity: 0.7; }
+
+        /* Animasi pergerakan acak widget */
+        @keyframes float1 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(60px, 90px) rotate(25deg); } }
+        @keyframes float2 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(-50px, -80px) rotate(-20deg); } }
+        @keyframes float3 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(-70px, 60px) rotate(30deg); } }
+        @keyframes float4 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(80px, -50px) rotate(-15deg); } }
+        @keyframes float5 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(-40px, 50px) rotate(15deg); } }
+        @keyframes float6 { 0% { transform: translate(0, 0) rotate(0deg); } 100% { transform: translate(50px, -60px) rotate(-25deg); } }
+
+        /* CONTAINER UTAMA (KOTAK TRANSPARAN) */
+        .container {
+            background-color: rgba(255, 255, 255, 0.2); /* Diubah agar jauh lebih transparan */
+            backdrop-filter: blur(10px); 
+            padding: 35px 30px;
+            border-radius: 15px;
+            /* Menambahkan border putih tipis agar kotak transparan tetap terlihat garisnya */
+            border: 1px solid rgba(255, 255, 255, 0.3); 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            width: 100%;
+            max-width: 450px;
+            z-index: 10; 
+            position: relative;
+        }
+
+        /* Mengubah warna teks judul agar lebih terbaca di background transparan */
+        h2 {
+            color: #fff; 
+            text-shadow: 1px 1px 3px rgba(0,0,0,0.5);
+            margin-bottom: 20px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .subtitle {
+            color: #eee; 
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            font-size: 14px; 
+            margin-top: -10px; 
+            margin-bottom: 25px;
+        }
+        
+        input[type="text"] {
+            width: 90%;
+            padding: 14px;
+            margin-bottom: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+            transition: border-color 0.3s;
+            background-color: rgba(255, 255, 255, 0.9); /* Sedikit transparan untuk input */
+        }
+        input[type="text"]:focus {
+            border-color: #fe2c55;
+        }
+        
+        button {
+            background-color: #fe2c55;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: bold;
+            width: 100%;
+            transition: background 0.3s, transform 0.1s;
+            box-shadow: 0 4px 10px rgba(254, 44, 85, 0.3);
+        }
+        button:hover {
+            background-color: #e0244c;
+        }
+        button:active {
+            transform: scale(0.98);
+        }
+
+        #result {
+            margin-top: 20px;
+        }
+        
+        .download-btn {
+            display: inline-block;
+            background-color: #28a745;
+            color: white;
+            text-decoration: none;
+            padding: 14px 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-weight: bold;
+            width: 85%;
+            transition: background 0.3s, box-shadow 0.3s;
+            box-shadow: 0 4px 10px rgba(40, 167, 69, 0.3);
+        }
+        .download-btn:hover {
+            background-color: #218838;
+            box-shadow: 0 6px 15px rgba(40, 167, 69, 0.4);
+        }
+        
+        .instruction-box {
+            color: #d9534f; 
+            font-weight: bold; 
+            font-size: 13px; 
+            border: 2px dashed #d9534f; 
+            padding: 15px; 
+            border-radius: 8px; 
+            background-color: rgba(255, 245, 245, 0.9);
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+<div class="floating-widget w1"></div>
+<div class="floating-widget w2"></div>
+<div class="floating-widget w3"></div>
+<div class="floating-widget w4"></div>
+<div class="floating-widget w5"></div>
+<div class="floating-widget w6"></div>
+
+<div class="container">
+    <h2>TikTok Downloader <span style="color: #fe2c55; text-shadow: none;">BY Kenz</span></h2>
+    <p class="subtitle">Unduh video tanpa watermark VVIP</p>
+    
+    <input type="text" id="tiktokUrl" placeholder="Tempel tautan video TikTok di sini...">
+    <button onclick="downloadVideo()">Proses Video</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+    async function downloadVideo() {
+        const urlInput = document.getElementById('tiktokUrl').value;
+        const resultDiv = document.getElementById('result');
+
+        if (!urlInput) {
+            alert("Silakan masukkan tautan video TikTok terlebih dahulu!");
+            return;
+        }
+
+        resultDiv.innerHTML = '<p style="color: #eee; text-shadow: 1px 1px 2px #000; font-style: italic;">Sedang memproses... Mohon tunggu.</p>';
+
+        const baseUrl = "https://tiktok-downloader-download-tiktok-videos-without-watermark.p.rapidapi.com/rich_response/index";
+        const apiUrl = `${baseUrl}?url=${encodeURIComponent(urlInput)}`;
+
+        const options = {
+            method: 'GET',
+            headers: {
+                'x-rapidapi-key': 'ce09ab381fmshf1b9a3823b64d60p157c5bjsnec80044562c5',
+                'x-rapidapi-host': 'tiktok-downloader-download-tiktok-videos-without-watermark.p.rapidapi.com',
+                'Content-Type': 'application/json'
+            }
+        };
+
+        try {
+            const response = await fetch(apiUrl, options);
+            if (!response.ok) throw new Error(`HTTP Error! Status: ${response.status}`);
+
+            const result = await response.json();
+            
+            let videoUrl = "";
+            if (result.data && result.data.play) {
+                videoUrl = result.data.play;
+            } else if (result.video) {
+                videoUrl = result.video;
+            } else if (result.url) {
+                videoUrl = result.url;
+            }
+
+            if (videoUrl) {
+                resultDiv.innerHTML = `
+                    <p style="color: #4ade80; text-shadow: 1px 1px 2px #000; font-weight: bold; margin-bottom: 5px;">Video TikTok telah di temukan</p>
+                    <div class="instruction-box">
+                        "PENTING AGAR VIDEO TERSIMPAN DI GALERI KLIK DAN TAHAN VIDEO NYA LALU TEKAN TULISAN DOWNLOAD"
+                    </div>
+                    <a href="${videoUrl}" target="_blank" class="download-btn">Buka Video untuk Diunduh</a>
+                `;
+            } else {
+                resultDiv.innerHTML = '<p style="color: orange; text-shadow: 1px 1px 2px #000;">Gagal mengekstrak video. Tautan tidak valid atau server sibuk.</p>';
+            }
+
+        } catch (error) {
+            resultDiv.innerHTML = `<p style="color: #ff6b6b; text-shadow: 1px 1px 2px #000; font-weight: bold;">Terjadi Kesalahan: ${error.message}</p>`;
+            console.error(error);
+        }
+    }
+</script>
+
+</body>
+</html>
